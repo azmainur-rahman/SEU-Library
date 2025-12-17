@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Issue Book</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa;display:flex;min-height:100vh;}
+
+        /* Sidebar Main Layout */
+        .sidebar{width:260px;background:linear-gradient(180deg,#2c3e50 0%,#34495e 100%);color:white;padding:0;position:fixed;height:100vh;left:0;top:0;box-shadow:2px 0 10px rgba(0,0,0,0.1);}
+        .logo-section{padding:30px 20px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.1);}
+        .logo-section img{width:60px;height:60px;margin-bottom:10px;}
+        .logo-section h4{font-size:1.2rem;font-weight:600;margin:0;}
+
+        /* 🔥 মিসিং CSS: মেনু আইটেমের ডিজাইন 🔥 */
+        .nav-menu{padding:20px 0;}
+        .nav-item{
+            padding:12px 25px;
+            color:rgba(255,255,255,0.8);
+            text-decoration:none;
+            display:flex;align-items:center;gap:12px;
+            transition:all 0.3s;cursor:pointer;
+            border-left:3px solid transparent;
+        }
+        .nav-item:hover{background:rgba(255,255,255,0.1);color:white;border-left-color:#3498db;}
+        .nav-item.active{background:rgba(255,255,255,0.15);color:white;border-left-color:#3498db;}
+        .nav-item i{font-size:18px;}
+        /* 🔥 শেষ 🔥 */
+
+        .main-content{margin-left:260px;flex:1;padding:30px;width:calc(100% - 260px);}
+        .form-card{background:white;border-radius:12px;padding:30px;max-width:800px;margin:auto;box-shadow:0 4px 15px rgba(0,0,0,0.05);}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <img th:src="@{/images/logo.png}" alt="Logo">
+        <h4>SEU LIBRARY</h4>
+    </div>
+    <div class="nav-menu">
+        <a href="/dashboard" class="nav-item">
+            <i class="bi bi-speedometer2"></i><span class="text">Dashboard</span>
+        </a>
+        <a href="/books" class="nav-item">
+            <i class="bi bi-book"></i><span class="text">Books</span>
+        </a>
+
+        <a href="/borrows" class="nav-item active">
+            <i class="bi bi-journal-check"></i><span class="text">Issue Book</span>
+        </a>
+
+        <a href="/students" class="nav-item">
+            <i class="bi bi-people-fill"></i><span class="text">Students</span>
+        </a>
+        <a href="/teachers" class="nav-item">
+            <i class="bi bi-person-badge"></i><span class="text">Teachers</span>
+        </a>
+        <a href="/categories" class="nav-item">
+            <i class="bi bi-folder2"></i><span class="text">Categories & Vendors</span>
+        </a>
+        <a href="/logout" class="nav-item" style="margin-top:20px;">
+            <i class="bi bi-box-arrow-right"></i><span class="text">Logout</span>
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="form-card">
+        <h3 class="mb-4 text-center">Issue a Book</h3>
+
+        <form action="/borrows/save" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Select Book (Required)</label>
+                <select name="bookId" class="form-select" required>
+                    <option value="">-- Choose Book --</option>
+                    <option th:each="b : ${books}"
+                            th:value="${b.id}"
+                            th:text="${b.title} + ' (Available: ' + ${b.availableCopies} + ')'"
+                            th:disabled="${b.availableCopies <= 0}">
+                    </option>
+                </select>
+            </div>
+
+            <hr>
+            <p class="text-muted small">Select EITHER a Student OR a Teacher</p>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Select Student</label>
+                    <select name="studentId" class="form-select">
+                        <option value="">-- None --</option>
+                        <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.studentId} + ')'"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Select Teacher</label>
+                    <select name="teacherId" class="form-select">
+                        <option value="">-- None --</option>
+                        <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.name} + ' (' + ${t.employeeId} + ')'"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Due Date (Return Date)</label>
+                <input type="date" name="dueDate" class="form-control" required>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Confirm Issue</button>
+                <a href="/borrows" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

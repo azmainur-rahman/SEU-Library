@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SEU Library - Issue Records</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        /* --- books.html এর বেসিক ডিজাইন --- */
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:#f5f7fa;
+            display:flex;
+            min-height:100vh;
+        }
+        .sidebar{
+            width:260px;
+            background:linear-gradient(180deg,#2c3e50 0%,#34495e 100%);
+            color:white;
+            padding:0;
+            position:fixed;
+            height:100vh;
+            left:0;top:0;
+            box-shadow:2px 0 10px rgba(0,0,0,0.1);
+        }
+        .logo-section{
+            padding:30px 20px;
+            text-align:center;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+        }
+        .logo-section img{width:60px;height:60px;margin-bottom:10px;}
+        .logo-section h4{font-size:1.2rem;font-weight:600;margin:0;}
+
+        .nav-menu{padding:20px 0;}
+        .nav-item{
+            padding:12px 25px;
+            color:rgba(255,255,255,0.8);
+            text-decoration:none;
+            display:flex;align-items:center;gap:12px;
+            transition:all 0.3s;cursor:pointer;
+            border-left:3px solid transparent;
+        }
+        .nav-item:hover{background:rgba(255,255,255,0.1);color:white;border-left-color:#3498db;}
+        .nav-item.active{background:rgba(255,255,255,0.15);color:white;border-left-color:#3498db;}
+        .nav-item i{font-size:18px;}
+
+        .main-content{
+            margin-left:260px;
+            flex:1;
+            padding:30px;
+            width:calc(100% - 260px);
+        }
+
+        /* --- হেডার এবং বাটন ডিজাইন (books.html থেকে নেওয়া) --- */
+        .page-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+        }
+        .page-title{
+            font-size:1.5rem;
+            font-weight:600;
+            color:#2c3e50;
+        }
+        .btn-add{
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color:white;
+            border:none;
+            border-radius:8px;
+            padding:10px 20px;
+            font-weight:600;
+            text-decoration:none;
+        }
+        .btn-add:hover{color:white;opacity:0.95;}
+
+        /* --- টেবিল ডিজাইন (books.html থেকে নেওয়া) --- */
+        .table-container{
+            background:white;
+            border-radius:12px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.06);
+            padding:15px 20px;
+        }
+        table{width:100%;border-collapse:collapse;}
+        thead{background:#f8f9fa;}
+        th{
+            padding:12px;
+            border-bottom:2px solid #e9ecef;
+            font-size:0.9rem;
+            color:#2c3e50;
+            text-align: left;
+            font-weight: 600;
+        }
+        td{
+            padding:12px;
+            border-bottom:1px solid #e9ecef;
+            font-size:0.9rem;
+            color:#34495e;
+            vertical-align: middle;
+        }
+        tr:hover{background:#f8f9fa;}
+
+        /* --- স্ট্যাটাস ব্যাজ ডিজাইন --- */
+        .status-badge{
+            padding:5px 12px;
+            border-radius:20px;
+            font-size:0.8rem;
+            font-weight:600;
+            display: inline-block;
+        }
+        /* Issued -> হলুদ/কমলা (Low Stock এর মতো) */
+        .status-issued{background:#fff3cd;color:#856404;}
+        /* Returned -> সবুজ (Good Stock এর মতো) */
+        .status-returned{background:#e8f5e9;color:#2e7d32;}
+
+        /* --- অ্যাকশন বাটন --- */
+        .btn-return{
+            background:#2ecc71; /* সবুজ */
+            color:white;border:none;
+            padding:6px 14px;border-radius:6px;
+            font-size:0.85rem;text-decoration:none;
+            transition: 0.3s;
+        }
+        .btn-return:hover{background:#27ae60; color: white;}
+
+        .no-data{text-align:center;padding:40px 10px;color:#7f8c8d;}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <img th:src="@{/images/logo.png}" alt="SEU Logo">
+        <h4>SEU LIBRARY</h4>
+    </div>
+    <div class="nav-menu">
+        <a href="/dashboard" class="nav-item">
+            <i class="bi bi-speedometer2"></i><span class="text">Dashboard</span>
+        </a>
+        <a href="/books" class="nav-item">
+            <i class="bi bi-book"></i><span class="text">Books</span>
+        </a>
+        <a href="/borrows" class="nav-item active">
+            <i class="bi bi-journal-check"></i><span class="text">Issue Book</span>
+        </a>
+        <a href="/students" class="nav-item">
+            <i class="bi bi-people-fill"></i><span class="text">Students</span>
+        </a>
+        <a href="/teachers" class="nav-item">
+            <i class="bi bi-person-badge"></i><span class="text">Teachers</span>
+        </a>
+        <a href="/categories" class="nav-item">
+            <i class="bi bi-folder2"></i><span class="text">Categories & Vendors</span>
+        </a>
+        <a href="/logout" class="nav-item" style="margin-top:20px;">
+            <i class="bi bi-box-arrow-right"></i><span class="text">Logout</span>
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+
+    <div class="page-header">
+        <div class="page-title">
+            <i class="bi bi-journal-album me-2"></i>Issue Records
+        </div>
+        <a href="/borrows/add" class="btn-add">
+            <i class="bi bi-plus-lg me-1"></i>Issue New Book
+        </a>
+    </div>
+
+    <div class="table-container" th:if="${transactions.size() > 0}">
+        <table>
+            <thead>
+            <tr>
+                <th>Borrower</th>
+                <th>Book Title</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="tr : ${transactions}">
+                <td>
+                    <span style="font-weight: 600; color: #2c3e50;" th:text="${tr.borrowerName}">Name</span>
+                </td>
+                <td th:text="${tr.book.title}">Java Programming</td>
+                <td th:text="${tr.issueDate}">2025-01-01</td>
+                <td th:text="${tr.dueDate}">2025-01-10</td>
+                <td>
+                    <span class="status-badge"
+                          th:classappend="${tr.status == 'ISSUED' ? 'status-issued' : 'status-returned'}"
+                          th:text="${tr.status}">
+                        ISSUED
+                    </span>
+                </td>
+                <td>
+                    <a th:if="${tr.status == 'ISSUED'}"
+                       th:href="@{/borrows/return/{id}(id=${tr.id})}"
+                       class="btn-return"
+                       onclick="return confirm('Are you sure to return this book?')">
+                        <i class="bi bi-arrow-return-left me-1"></i> Return
+                    </a>
+
+                    <span th:if="${tr.status == 'RETURNED'}" style="color: #27ae60; font-weight: 500;">
+                        <i class="bi bi-check-circle-fill me-1"></i> Done
+                    </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="no-data" th:if="${transactions.size() == 0}">
+        No issue records found. Click "Issue New Book" to start.
+    </div>
+
+</div>
+
+</body>
+</html>
